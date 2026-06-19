@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>탈모 자가진단 체크</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f7f5;
+        --ink: #17201b;
+        --muted: #66736b;
+        --line: #d7ded9;
+        --panel: #ffffff;
+        --panel-soft: #eef4f0;
+        --green: #2f8f6b;
+        --teal: #217783;
+        --amber: #c6841f;
+        --red: #c94b45;
+        --violet: #6f5aa8;
+        --shadow: 0 18px 45px rgba(28, 45, 34, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(47, 143, 107, 0.12), transparent 30%),
+          linear-gradient(135deg, #f7faf8 0%, #eef5f2 46%, #f8f4ed 100%);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      a {
+        color: #145b67;
+      }
+
+      .app {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 40px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: conic-gradient(from 155deg, #2f8f6b, #80b99f, #f0c66c, #8aa6b1, #2f8f6b);
+        display: grid;
+        place-items: center;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+        flex: 0 0 auto;
+      }
+
+      .brand-mark::before {
+        content: "";
+        width: 24px;
+        height: 24px;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        border-top-color: transparent;
+        border-radius: 50%;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+        line-height: 1.15;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+        overflow-wrap: anywhere;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .layout > *,
+      .brand > div,
+      .panel,
+      aside,
+      .section {
+        min-width: 0;
+      }
+
+      .panel,
+      .result-panel,
+      .history-panel {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(215, 222, 217, 0.95);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .sections {
+        display: grid;
+        gap: 14px;
+      }
+
+      .section {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 14px 10px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-soft);
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .score-chip {
+        min-width: 52px;
+        text-align: center;
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--teal);
+        font-weight: 800;
+        font-size: 0.88rem;
+      }
+
+      .section-body {
+        padding: 14px;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label,
+      .legend {
+        font-weight: 750;
+        font-size: 0.93rem;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+
+      .number-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 84px;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .number-row > * {
+        min-width: 0;
+      }
+
+      input[type="number"],
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 11px;
+        background: #fff;
+        color: var(--ink);
+        min-height: 42px;
+      }
+
+      input[type="range"] {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: 28px;
+        background: transparent;
+        accent-color: var(--teal);
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--teal), #dce4df);
+        border: 1px solid #c8d2cc;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        margin-top: -7px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background: var(--teal);
+        box-shadow: 0 2px 6px rgba(33, 119, 131, 0.35);
+      }
+
+      input[type="range"]::-moz-range-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--teal), #dce4df);
+        border: 1px solid #c8d2cc;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background: var(--teal);
+        box-shadow: 0 2px 6px rgba(33, 119, 131, 0.35);
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .segmented.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .option {
+        position: relative;
+        min-height: 48px;
+      }
+
+      .option input {
+        position: absolute;
+        opacity: 0;
+        inset: 0;
+      }
+
+      .option span {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        min-height: 48px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+        text-align: center;
+        color: #324139;
+        background: #fff;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .option input:checked + span {
+        border-color: var(--teal);
+        background: #e5f3f1;
+        color: #0f5962;
+        box-shadow: inset 0 0 0 1px var(--teal);
+      }
+
+      .checks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fff;
+        min-height: 48px;
+      }
+
+      .check input {
+        width: 18px;
+        height: 18px;
+        margin: 1px 0 0;
+        accent-color: var(--teal);
+        flex: 0 0 auto;
+      }
+
+      .check span {
+        line-height: 1.35;
+        font-size: 0.9rem;
+      }
+
+      .visual-row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+      }
+
+      .scalp-map {
+        width: 150px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.95) 0 18%, transparent 19%),
+          radial-gradient(circle at 50% 50%, #ead5c5 0 41%, transparent 42%),
+          repeating-radial-gradient(circle at 50% 48%, #5d4333 0 2px, #8a6349 3px 5px);
+        border: 1px solid #cbb4a4;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 -18px 35px rgba(56, 37, 28, 0.18);
+      }
+
+      .scalp-map::before,
+      .scalp-map::after {
+        content: "";
+        position: absolute;
+        background: rgba(244, 247, 245, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.88);
+        transition: 220ms ease;
+      }
+
+      .scalp-map::before {
+        width: var(--part-width, 7px);
+        height: 112px;
+        left: calc(50% - var(--part-width, 7px) / 2);
+        top: 18px;
+        border-radius: 999px;
+      }
+
+      .scalp-map::after {
+        width: var(--crown-size, 24px);
+        height: var(--crown-size, 24px);
+        left: calc(50% - var(--crown-size, 24px) / 2);
+        top: calc(47% - var(--crown-size, 24px) / 2);
+        border-radius: 50%;
+      }
+
+      .pull-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .result-panel {
+        position: sticky;
+        top: 18px;
+        padding: 18px;
+      }
+
+      .meter {
+        display: grid;
+        place-items: center;
+        margin: 6px auto 18px;
+        width: min(240px, 100%);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, #fff 0 58%, transparent 59%),
+          conic-gradient(var(--meter-color) calc(var(--score) * 1%), #e2e8e3 0);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .meter-inner {
+        text-align: center;
+      }
+
+      .score-number {
+        display: block;
+        font-size: clamp(3rem, 9vw, 4.6rem);
+        line-height: 0.95;
+        font-weight: 900;
+      }
+
+      .score-label {
+        color: var(--muted);
+        font-weight: 800;
+      }
+
+      .status {
+        border-radius: 8px;
+        padding: 12px;
+        color: #fff;
+        background: var(--meter-color);
+        margin-bottom: 12px;
+      }
+
+      .status h2 {
+        margin: 0 0 4px;
+        font-size: 1.1rem;
+      }
+
+      .status p {
+        margin: 0;
+        line-height: 1.45;
+        font-size: 0.93rem;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .button {
+        min-height: 42px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: #17201b;
+        color: #fff;
+        padding: 9px 12px;
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .button.secondary {
+        background: #fff;
+        color: var(--ink);
+        border-color: var(--line);
+      }
+
+      .breakdown {
+        display: grid;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .breakdown-row {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr) 46px;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.86rem;
+      }
+
+      .bar {
+        height: 8px;
+        border-radius: 999px;
+        background: #e3e9e4;
+        overflow: hidden;
+      }
+
+      .bar span {
+        display: block;
+        height: 100%;
+        width: var(--w);
+        border-radius: inherit;
+        background: var(--meter-color);
+      }
+
+      .history-panel {
+        margin-top: 14px;
+        padding: 14px;
+      }
+
+      .history-panel h2 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+      }
+
+      .history-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .history-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        font-size: 0.85rem;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+
+      .notice {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border: 1px solid #e2c997;
+        background: #fff7e7;
+        color: #59401d;
+        border-radius: 8px;
+        line-height: 1.5;
+        font-size: 0.9rem;
+      }
+
+      .sources {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .sources p {
+        margin: 0 0 6px;
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .result-panel {
+          position: static;
+          order: -1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .app {
+          width: calc(100% - 40px);
+          padding: 18px 0 40px;
+        }
+
+        .panel,
+        .result-panel,
+        .history-panel {
+          box-shadow: 0 10px 28px rgba(28, 45, 34, 0.1);
+        }
+
+        .panel {
+          padding: 10px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+        }
+
+        .subtitle {
+          font-size: 0.9rem;
+        }
+
+        .field-grid,
+        .checks,
+        .pull-grid,
+        .number-row,
+        .visual-row,
+        .segmented,
+        .segmented.three {
+          grid-template-columns: 1fr;
+        }
+
+        .scalp-map {
+          width: 132px;
+          margin: 0 auto;
+        }
+
+        .breakdown-row {
+          grid-template-columns: 82px minmax(0, 1fr) 42px;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .app {
+          width: 100%;
+          padding: 0;
+        }
+
+        .actions,
+        .history-panel {
+          display: none;
+        }
+
+        .panel,
+        .result-panel {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1>탈모 자가진단 체크</h1>
+            <p class="subtitle">탈락량, 사진 변화, 두피 증상, 위험 요인을 합산해 현재 신호를 점검합니다.</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="panel" aria-label="자가진단 입력">
+          <div class="sections">
+            <article class="section">
+              <div class="section-heading">
+                <h2>하루 빠지는 머리카락 수</h2>
+                <span class="score-chip"><span id="sheddingScore">0</span>/30</span>
+              </div>
+              <div class="section-body">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="dailyCount">오늘 또는 평균 탈락 수</label>
+                    <div class="number-row">
+                      <input id="dailyCount" type="range" min="0" max="300" step="5" value="70">
+                      <input id="dailyCountNumber" type="number" min="0" max="999" value="70" aria-label="탈락 수 직접 입력">
+                    </div>
+                    <div class="hint">샤워 배수구, 빗, 베개에서 확인한 값을 합산합니다.</div>
+                  </div>
+                  <div class="field">
+                    <span class="legend">세기 기준</span>
+                    <div class="segmented">
+                      <label class="option">
+                        <input type="radio" name="countMode" value="today" checked>
+                        <span>오늘</span>
+                      </label>
+                      <label class="option">
+                        <input type="radio" name="countMode" value="average">
+                        <span>7일 평균</span>
+                      </label>
+                      <label class="option">
+                        <input type="radio" name="countMode" value="wash">
+                        <span>샴푸일</span>
+                      </label>
+                      <label class="option">
+                        <input type="radio" name="countMode" value="unknown">
+                        <span>대략</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="section">
+              <div class="section-heading">
+                <h2>사진 비교</h2>
+                <span class="score-chip"><span id="photoScore">0</span>/25</span>
+              </div>
+              <div class="section-body">
+                <div class="visual-row">
+                  <div class="scalp-map" id="scalpMap" aria-hidden="true"></div>
+                  <div class="field">
+                    <span class="legend">가르마·정수리·헤어라인 변화</span>
+                    <div class="segmented">
+                      <label class="option">
+                        <input type="radio" name="photoLevel" value="0" checked>
+                        <span>변화 없음</span>
+                      </label>
+                      <label class="option">
+                        <input type="radio" name="photoLevel" value="8">
+                        <span>약간 넓어짐</span>
+                      </label>
+                      <label class="option">
+                        <input type="radio" name="photoLevel" value="15">
+                        <span>두피가 보임</span>
+                      </label>
+                      <label class="option">
+                        <input type="radio" name="photoLevel" value="25">
+                        <span>빈 곳 명확</span>
+                      </label>
+                    </div>
+                    <div class="hint">같은 조명, 같은 거리, 같은 각도로 2~4주마다 비교합니다.</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="section">
+              <div class="section-heading">
+                <h2>가볍게 당겨보기</h2>
+                <span class="score-chip"><span id="pullScore">0</span>/15</span>
+              </div>
+              <div class="section-body">
+                <div class="pull-grid">
+                  <div class="field">
+                    <label for="pullTop">정수리</label>
+                    <input id="pullTop" type="number" min="0" max="30" value="1">
+                  </div>
+                  <div class="field">
+                    <label for="pullSide">옆머리</label>
+                    <input id="pullSide" type="number" min="0" max="30" value="1">
+                  </div>
+                  <div class="field">
+                    <label for="pullBack">뒤통수</label>
+                    <input id="pullBack" type="number" min="0" max="30" value="1">
+                  </div>
+                </div>
+                <div class="hint" style="margin-top: 8px;">각 부위에서 40~60가닥 정도를 잡고 아주 부드럽게 당긴 뒤 빠진 수를 입력합니다.</div>
+              </div>
+            </article>
+
+            <article class="section">
+              <div class="section-heading">
+                <h2>두피 증상</h2>
+                <span class="score-chip"><span id="scalpScore">0</span>/15</span>
+              </div>
+              <div class="section-body">
+                <div class="segmented">
+                  <label class="option">
+                    <input type="radio" name="scalpLevel" value="0" checked>
+                    <span>없음</span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="scalpLevel" value="5">
+                    <span>비듬·가려움</span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="scalpLevel" value="10">
+                    <span>통증·붉어짐</span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="scalpLevel" value="15">
+                    <span>진물·원형반</span>
+                  </label>
+                </div>
+              </div>
+            </article>
+
+            <article class="section">
+              <div class="section-heading">
+                <h2>위험 요인</h2>
+                <span class="score-chip"><span id="riskScore">0</span>/15</span>
+              </div>
+              <div class="section-body">
+                <div class="checks">
+                  <label class="check">
+                    <input type="checkbox" data-risk="4">
+                    <span>부모·형제자매 탈모 가족력</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" data-risk="4">
+                    <span>최근 3~6개월 내 고열, 수술, 출산, 큰 스트레스, 급격한 감량</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" data-risk="4">
+                    <span>약물 변경, 갑상선·빈혈·호르몬 문제 의심</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" data-risk="3">
+                    <span>꽉 묶는 머리, 잦은 탈색·펌·열기구</span>
+                  </label>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside>
+          <section class="result-panel" aria-live="polite">
+            <div class="meter" id="meter" style="--score: 0; --meter-color: var(--green);">
+              <div class="meter-inner">
+                <span class="score-number" id="totalScore">0</span>
+                <span class="score-label">자가지수</span>
+              </div>
+            </div>
+
+            <div class="status" id="statusBox">
+              <h2 id="statusTitle">정상 또는 경미</h2>
+              <p id="statusText">4주 뒤 같은 조건으로 다시 확인하세요.</p>
+            </div>
+
+            <div class="breakdown" aria-label="항목별 점수">
+              <div class="breakdown-row">
+                <span>탈락 수</span>
+                <div class="bar"><span id="barShedding" style="--w: 0%;"></span></div>
+                <strong id="miniShedding">0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>사진</span>
+                <div class="bar"><span id="barPhoto" style="--w: 0%;"></span></div>
+                <strong id="miniPhoto">0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>당김</span>
+                <div class="bar"><span id="barPull" style="--w: 0%;"></span></div>
+                <strong id="miniPull">0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>두피</span>
+                <div class="bar"><span id="barScalp" style="--w: 0%;"></span></div>
+                <strong id="miniScalp">0</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>위험요인</span>
+                <div class="bar"><span id="barRisk" style="--w: 0%;"></span></div>
+                <strong id="miniRisk">0</strong>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="button" id="saveButton" type="button">기록 저장</button>
+              <button class="button secondary" id="resetButton" type="button">초기화</button>
+            </div>
+
+            <div class="notice">
+              원형 탈모반, 갑작스러운 다량 탈락, 두피 통증·진물·딱지, 3개월 이상 지속되는 탈락은 점수와 무관하게 피부과 진료를 권장합니다.
+            </div>
+          </section>
+
+          <section class="history-panel">
+            <h2>최근 기록</h2>
+            <div class="history-list" id="historyList"></div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="sources">
+        <p>기준 참고: American Academy of Dermatology, Mayo Clinic. 본 도구는 의료 진단을 대체하지 않습니다.</p>
+        <p>
+          <a href="https://www.aad.org/public/diseases/hair-loss/insider/shedding" target="_blank" rel="noreferrer">AAD: Hair loss or shedding</a>
+          ·
+          <a href="https://www.mayoclinic.org/diseases-conditions/hair-loss/symptoms-causes/syc-20372926" target="_blank" rel="noreferrer">Mayo Clinic: Symptoms and causes</a>
+          ·
+          <a href="https://www.mayoclinic.org/diseases-conditions/hair-loss/diagnosis-treatment/drc-20372932" target="_blank" rel="noreferrer">Mayo Clinic: Diagnosis and treatment</a>
+        </p>
+      </footer>
+    </main>
+
+    <script>
+      const storageKey = "hair-loss-self-check-history";
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+      const limits = {
+        shedding: 30,
+        photo: 25,
+        pull: 15,
+        scalp: 15,
+        risk: 15
+      };
+
+      function clampNumber(value, min, max) {
+        const parsed = Number(value);
+        if (Number.isNaN(parsed)) return min;
+        return Math.min(max, Math.max(min, parsed));
+      }
+
+      function getCheckedValue(name) {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? Number(checked.value) : 0;
+      }
+
+      function scoreShedding(count) {
+        if (count < 50) return 0;
+        if (count <= 100) return 5;
+        if (count <= 150) return 15;
+        if (count <= 200) return 22;
+        return 30;
+      }
+
+      function scorePull(values) {
+        const highest = Math.max(...values);
+        if (highest === 0) return 0;
+        if (highest <= 2) return 5;
+        if (highest <= 5) return 10;
+        return 15;
+      }
+
+      function scoreRisk() {
+        return $$("[data-risk]:checked").reduce((sum, input) => sum + Number(input.dataset.risk), 0);
+      }
+
+      function getStatus(total) {
+        if (total <= 20) {
+          return {
+            title: "정상 또는 경미",
+            text: "4주 뒤 같은 조건으로 다시 확인하세요.",
+            color: "var(--green)"
+          };
+        }
+        if (total <= 40) {
+          return {
+            title: "주의",
+            text: "2~4주 동안 사진과 탈락 수를 기록하며 변화를 확인하세요.",
+            color: "var(--teal)"
+          };
+        }
+        if (total <= 60) {
+          return {
+            title: "탈모 가능성 높음",
+            text: "피부과 상담을 권장합니다. 가족력이나 두피 증상이 있으면 더 일찍 확인하세요.",
+            color: "var(--amber)"
+          };
+        }
+        return {
+          title: "적극 진료 권장",
+          text: "진행 신호가 뚜렷합니다. 원인 확인과 치료 시점을 놓치지 않는 것이 중요합니다.",
+          color: "var(--red)"
+        };
+      }
+
+      function updateText(id, value) {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value;
+      }
+
+      function setBar(id, score, max) {
+        const bar = document.getElementById(id);
+        if (bar) bar.style.setProperty("--w", `${Math.round((score / max) * 100)}%`);
+      }
+
+      function calculate() {
+        const dailyCount = clampNumber($("#dailyCountNumber").value, 0, 999);
+        const pullValues = [
+          clampNumber($("#pullTop").value, 0, 30),
+          clampNumber($("#pullSide").value, 0, 30),
+          clampNumber($("#pullBack").value, 0, 30)
+        ];
+
+        const scores = {
+          shedding: scoreShedding(dailyCount),
+          photo: getCheckedValue("photoLevel"),
+          pull: scorePull(pullValues),
+          scalp: getCheckedValue("scalpLevel"),
+          risk: scoreRisk()
+        };
+
+        const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
+        const status = getStatus(total);
+
+        updateText("sheddingScore", scores.shedding);
+        updateText("photoScore", scores.photo);
+        updateText("pullScore", scores.pull);
+        updateText("scalpScore", scores.scalp);
+        updateText("riskScore", scores.risk);
+        updateText("totalScore", total);
+        updateText("statusTitle", status.title);
+        updateText("statusText", status.text);
+
+        updateText("miniShedding", scores.shedding);
+        updateText("miniPhoto", scores.photo);
+        updateText("miniPull", scores.pull);
+        updateText("miniScalp", scores.scalp);
+        updateText("miniRisk", scores.risk);
+
+        setBar("barShedding", scores.shedding, limits.shedding);
+        setBar("barPhoto", scores.photo, limits.photo);
+        setBar("barPull", scores.pull, limits.pull);
+        setBar("barScalp", scores.scalp, limits.scalp);
+        setBar("barRisk", scores.risk, limits.risk);
+
+        const meter = $("#meter");
+        meter.style.setProperty("--score", total);
+        meter.style.setProperty("--meter-color", status.color);
+        $("#statusBox").style.background = status.color;
+
+        const photoLevel = scores.photo;
+        $("#scalpMap").style.setProperty("--part-width", `${7 + photoLevel * 0.9}px`);
+        $("#scalpMap").style.setProperty("--crown-size", `${24 + photoLevel * 1.7}px`);
+
+        return {
+          total,
+          scores,
+          status,
+          dailyCount,
+          pullValues,
+          countMode: document.querySelector('input[name="countMode"]:checked').value
+        };
+      }
+
+      function syncDailyFromRange() {
+        $("#dailyCountNumber").value = $("#dailyCount").value;
+        calculate();
+      }
+
+      function syncDailyFromNumber() {
+        const value = clampNumber($("#dailyCountNumber").value, 0, 999);
+        $("#dailyCountNumber").value = value;
+        $("#dailyCount").value = Math.min(300, value);
+        calculate();
+      }
+
+      function loadHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey)) || [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(items) {
+        localStorage.setItem(storageKey, JSON.stringify(items.slice(0, 6)));
+      }
+
+      function renderHistory() {
+        const list = $("#historyList");
+        const items = loadHistory();
+        if (!items.length) {
+          list.innerHTML = '<p class="empty">저장된 기록이 없습니다.</p>';
+          return;
+        }
+
+        list.innerHTML = items.map((item) => `
+          <div class="history-item">
+            <span>${item.date}<br><strong>${item.status}</strong></span>
+            <strong>${item.total}점</strong>
+          </div>
+        `).join("");
+      }
+
+      function saveCurrent() {
+        const result = calculate();
+        const date = new Intl.DateTimeFormat("ko-KR", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date());
+
+        const items = loadHistory();
+        items.unshift({
+          date,
+          total: result.total,
+          status: result.status.title
+        });
+        saveHistory(items);
+        renderHistory();
+      }
+
+      function resetForm() {
+        $("#dailyCount").value = 70;
+        $("#dailyCountNumber").value = 70;
+        $("#pullTop").value = 1;
+        $("#pullSide").value = 1;
+        $("#pullBack").value = 1;
+        document.querySelector('input[name="countMode"][value="today"]').checked = true;
+        document.querySelector('input[name="photoLevel"][value="0"]').checked = true;
+        document.querySelector('input[name="scalpLevel"][value="0"]').checked = true;
+        $$("[data-risk]").forEach((input) => {
+          input.checked = false;
+        });
+        calculate();
+      }
+
+      $("#dailyCount").addEventListener("input", syncDailyFromRange);
+      $("#dailyCountNumber").addEventListener("input", syncDailyFromNumber);
+      $$("input").forEach((input) => {
+        if (input.id !== "dailyCount" && input.id !== "dailyCountNumber") {
+          input.addEventListener("input", calculate);
+          input.addEventListener("change", calculate);
+        }
+      });
+      $("#saveButton").addEventListener("click", saveCurrent);
+      $("#resetButton").addEventListener("click", resetForm);
+
+      calculate();
+      renderHistory();
+    </script>
+  </body>
+</html>
